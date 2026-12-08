@@ -1,4 +1,4 @@
-package com.jaiganesh.interviewSathi.excception;
+package com.jaiganesh.interviewSathi.exception;
 
 public class InvalidCredentialsException extends RuntimeException {
 

@@ -1,13 +1,14 @@
-package com.jaiganesh.interviewSathi.excception;
+package com.jaiganesh.interviewSathi.exception;
 
 import java.time.LocalDateTime;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.messaging.handler.annotation.support.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.bind.MethodArgumentNotValidException;;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
@@ -34,5 +35,14 @@ public class GlobalExceptionHandler {
                 "status", status.value(),
                 "message", message,
                 "timestamp", LocalDateTime.now().toString()));
+    }
+    @ExceptionHandler(InvalidFileException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalidFile(InvalidFileException ex) {
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<Map<String, Object>> handleTooLarge(MaxUploadSizeExceededException ex) {
+        return error(HttpStatus.PAYLOAD_TOO_LARGE, "File must be under 2 MB");
     }
 }
