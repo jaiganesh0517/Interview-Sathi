@@ -3,6 +3,7 @@ import ProtectedRoute from "./components/ProtectedRoute";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+import Interview from "./pages/Interview";
 
 export default function App() {
   return (
@@ -11,6 +12,8 @@ export default function App() {
       <Route path="/register" element={<Register />} />
       <Route path="/dashboard"
         element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+        <Route path="/interview/:id"
+  element={<ProtectedRoute><Interview /></ProtectedRoute>} />
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   );

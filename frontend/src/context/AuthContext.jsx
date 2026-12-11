@@ -1,4 +1,4 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useCallback, useContext, useState } from "react";
 import api from "../api/axios";
 
 const AuthContext = createContext(null);
@@ -36,8 +36,16 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
+  const refreshUser = useCallback(async () => {
+  const res = await api.get("/me");
+  localStorage.setItem("userName", res.data.userName);
+  localStorage.setItem("credits", res.data.credits);
+  setUser((prev) =>
+    prev ? { ...prev, userName: res.data.userName, credits: res.data.credits } : prev
+  );
+}, []);
   return (
-    <AuthContext.Provider value={{ user, login, register, logout }}>
+    <AuthContext.Provider value={{ user, login, register, logout, refreshUser }}>
       {children}
     </AuthContext.Provider>
   );
