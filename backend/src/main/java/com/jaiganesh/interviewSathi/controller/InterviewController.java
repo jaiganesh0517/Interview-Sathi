@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.jaiganesh.interviewSathi.dtos.CreateInterviewRequest;
 import com.jaiganesh.interviewSathi.dtos.InterviewResponse;
+import com.jaiganesh.interviewSathi.dtos.SubmitAnswerRequest;
 import com.jaiganesh.interviewSathi.service.InterviewService;
 
 import jakarta.validation.Valid;
@@ -36,5 +37,11 @@ public class InterviewController {
     @GetMapping("/{id}")
     public InterviewResponse get(@PathVariable Long id, Authentication auth) {
         return interviewService.get(auth.getName(), id);
+    }
+    @PostMapping("/{id}/submit")
+    public InterviewResponse submit(@PathVariable Long id,
+                                    @Valid @RequestBody SubmitAnswerRequest req,
+                                    Authentication auth) {
+        return interviewService.submit(auth.getName(), id, req);
     }
 }

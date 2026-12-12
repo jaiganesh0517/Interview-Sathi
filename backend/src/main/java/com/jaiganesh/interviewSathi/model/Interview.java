@@ -43,6 +43,11 @@ public class Interview {
 	@Column(name = "created_at")
 	private LocalDateTime createdAt = LocalDateTime.now();
 
+	@Column(columnDefinition = "TEXT")
+	private String summary;
+
+	public String getSummary() { return summary; }
+	public void setSummary(String summary) { this.summary = summary; }
 	public Long getId() {
 		return id;
 	}

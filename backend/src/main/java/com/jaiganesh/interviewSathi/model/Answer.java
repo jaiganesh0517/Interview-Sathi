@@ -20,8 +20,8 @@ public class Answer {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 	
-	@OneToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "question_id")
+	@OneToOne(fetch = FetchType.LAZY,optional = false)
+	@JoinColumn(name = "question_id",unique = true)
 	private Question questions;
 	
 	@Column(name = "answer_text",columnDefinition = "TEXT")

@@ -59,4 +59,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleAi(AiServiceException ex) {
         return error(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
     }
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<Map<String, Object>> handleConflict(ConflictException ex) {
+        return error(HttpStatus.CONFLICT, ex.getMessage());
+    }
+
+    @ExceptionHandler(InvalidRequestException.class)
+    public ResponseEntity<Map<String, Object>> handleInvalid(InvalidRequestException ex) {
+        return error(HttpStatus.BAD_REQUEST, ex.getMessage());
+    }
 }
