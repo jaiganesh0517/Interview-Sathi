@@ -1,7 +1,7 @@
 package com.jaiganesh.interviewSathi.model;
 
 import java.time.LocalDateTime;
-
+import jakarta.persistence.Index;
 
 
 import jakarta.persistence.Column;
@@ -17,7 +17,8 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "interviews")
+@Table(name = "interviews",
+indexes = @Index(name = "idx_interviews_user_created", columnList = "user_id, created_at"))
 public class Interview {
 
 	@Id

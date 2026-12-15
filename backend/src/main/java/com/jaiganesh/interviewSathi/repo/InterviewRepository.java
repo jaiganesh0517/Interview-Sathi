@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import com.jaiganesh.interviewSathi.model.Interview;
+import com.jaiganesh.interviewSathi.model.InterviewStatus;
 
 import jakarta.persistence.LockModeType;
 
@@ -18,4 +19,16 @@ public interface InterviewRepository extends JpaRepository<Interview,Long>{
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select i from Interview i where i.id = :id")
 	Optional<Interview> findByIdForUpdate(@Param("id") Long id);
+	
+	List<Interview> findTop20ByUser_UserIdOrderByCreatedAtDesc(Long userId);
+
+	long countByUser_UserId(Long userId);
+
+	long countByUser_UserIdAndStatus(Long userId, InterviewStatus status);
+
+	@Query("select avg(i.totalScore) from Interview i where i.user.userId = :userId and i.status = :status")
+	Double averageScore(@Param("userId") Long userId, @Param("status") InterviewStatus status);
+
+	@Query("select max(i.totalScore) from Interview i where i.user.userId = :userId and i.status = :status")
+	Integer bestScore(@Param("userId") Long userId, @Param("status") InterviewStatus status);
 }
