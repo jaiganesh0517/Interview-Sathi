@@ -68,4 +68,9 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String, Object>> handleInvalid(InvalidRequestException ex) {
         return error(HttpStatus.BAD_REQUEST, ex.getMessage());
     }
+    
+    @ExceptionHandler(PaymentGatewayException.class)
+    public ResponseEntity<Map<String, Object>> handlePaymentGateway(PaymentGatewayException ex) {
+        return error(HttpStatus.BAD_GATEWAY, ex.getMessage());
+    }
 }
