@@ -23,12 +23,16 @@ public class RazorpayGateway {
     private final RazorpayClient client;
     private final String keyId;
     private final String keySecret;
+    private final String webhookSecret;
 
     public RazorpayGateway(@Value("${app.razorpay.key-id}") String keyId,
-                           @Value("${app.razorpay.key-secret}") String keySecret) throws RazorpayException {
+                           @Value("${app.razorpay.key-secret}") String keySecret,
+                           @Value("${app.razorpay.webhook-secret}") String webhookSecret)
+            throws RazorpayException {
         this.client = new RazorpayClient(keyId, keySecret);
         this.keyId = keyId;
         this.keySecret = keySecret;
+        this.webhookSecret = webhookSecret;
     }
 
     public String getKeyId() { return keyId; }
@@ -47,14 +51,23 @@ public class RazorpayGateway {
         }
     }
 
-    /** Razorpay signs "order_id|payment_id" with HMAC-SHA256 using your key secret. */
+    /** Checkout signature: HMAC-SHA256("order_id|payment_id") with the API key secret. */
     public boolean isValidPaymentSignature(String orderId, String paymentId, String signature) {
+        byte[] data = (orderId + "|" + paymentId).getBytes(StandardCharsets.UTF_8);
+        return matches(keySecret, data, signature);
+    }
+
+    /** Webhook signature: HMAC-SHA256(raw body) with the webhook secret. */
+    public boolean isValidWebhookSignature(byte[] rawBody, String signature) {
+        return matches(webhookSecret, rawBody, signature);
+    }
+
+    private boolean matches(String secret, byte[] data, String signature) {
         if (signature == null) return false;
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
-            mac.init(new SecretKeySpec(keySecret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
-            byte[] hash = mac.doFinal((orderId + "|" + paymentId).getBytes(StandardCharsets.UTF_8));
-            String expected = HexFormat.of().formatHex(hash);
+            mac.init(new SecretKeySpec(secret.getBytes(StandardCharsets.UTF_8), "HmacSHA256"));
+            String expected = HexFormat.of().formatHex(mac.doFinal(data));
             return MessageDigest.isEqual(
                     expected.getBytes(StandardCharsets.UTF_8),
                     signature.getBytes(StandardCharsets.UTF_8));

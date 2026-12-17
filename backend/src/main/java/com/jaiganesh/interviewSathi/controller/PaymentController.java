@@ -2,10 +2,12 @@ package com.jaiganesh.interviewSathi.controller;
 
 import java.util.List;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -43,5 +45,12 @@ public class PaymentController {
     public VerifyPaymentResponse verify(@Valid @RequestBody VerifyPaymentRequest req,
                                         Authentication auth) {
         return paymentService.verify(auth.getName(), req);
+    }
+    
+    @PostMapping("/webhook")
+    public ResponseEntity<Void> webhook(@RequestBody byte[] rawBody,
+            @RequestHeader(value = "X-Razorpay-Signature", required = false) String signature) {
+        paymentService.handleWebhook(rawBody, signature);
+        return ResponseEntity.ok().build();
     }
 }

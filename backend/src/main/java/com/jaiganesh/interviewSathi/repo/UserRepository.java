@@ -19,4 +19,7 @@ public interface UserRepository extends JpaRepository<User,Long>{
 
 	@Query("select u.credits from User u where u.userId = :id")
 	int findCredits(@Param("id") Long id);
+	@Modifying
+	@Query("update User u set u.credits = u.credits - 1 where u.userId = :id and u.credits > 0")
+	int spendOneCredit(@Param("id") Long id);
 }

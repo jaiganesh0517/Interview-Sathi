@@ -23,12 +23,15 @@ import com.jaiganesh.interviewSathi.exception.InvalidCredentialsException;
 import com.jaiganesh.interviewSathi.exception.InvalidRequestException;
 import com.jaiganesh.interviewSathi.exception.ResourceNotFoundException;
 import com.jaiganesh.interviewSathi.model.Answer;
+import com.jaiganesh.interviewSathi.model.CreditLedger;
 import com.jaiganesh.interviewSathi.model.Interview;
 import com.jaiganesh.interviewSathi.model.InterviewStatus;
+import com.jaiganesh.interviewSathi.model.LedgerReason;
 import com.jaiganesh.interviewSathi.model.Question;
 import com.jaiganesh.interviewSathi.model.Resume;
 import com.jaiganesh.interviewSathi.model.User;
 import com.jaiganesh.interviewSathi.repo.AnswerRepository;
+import com.jaiganesh.interviewSathi.repo.CreditLedgerRepository;
 import com.jaiganesh.interviewSathi.repo.InterviewRepository;
 import com.jaiganesh.interviewSathi.repo.QuestionRepository;
 import com.jaiganesh.interviewSathi.repo.ResumeRepository;
@@ -48,11 +51,12 @@ public class InterviewService {
     private final AiQuestionService ai;
     private final AnswerRepository answerRepo;
     private final AiEvaluationService aiEvaluation;
+    private final CreditLedgerRepository ledger;
 
     
 
     public InterviewService(InterviewRepository interviews, QuestionRepository questions, ResumeRepository resumes,
-			UserRepository users, AiQuestionService ai, AnswerRepository answerRepo, AiEvaluationService aiEvaluation) {
+			UserRepository users, AiQuestionService ai, AnswerRepository answerRepo, AiEvaluationService aiEvaluation, CreditLedgerRepository ledger) {
 		super();
 		this.interviews = interviews;
 		this.questions = questions;
@@ -61,6 +65,7 @@ public class InterviewService {
 		this.ai = ai;
 		this.answerRepo = answerRepo;
 		this.aiEvaluation = aiEvaluation;
+		this.ledger = ledger;
 	}
 
 	@Transactional
@@ -78,7 +83,9 @@ public class InterviewService {
         List<String> texts = ai.generateQuestions(
                 resume.getExtractedText(), req.jobRole().trim(), QUESTION_COUNT);
 
-        user.setCredits(user.getCredits() - 1);
+        if (users.spendOneCredit(user.getUserId()) == 0) {
+            throw new InsufficientCreditsException("No interview credits left");
+        }
 
         Interview interview = new Interview();
         interview.setUser(user);
@@ -87,6 +94,13 @@ public class InterviewService {
         interview.setStatus(InterviewStatus.IN_PROGRESS);
         interview = interviews.save(interview);
 
+        CreditLedger spend = new CreditLedger();
+        spend.setUser(user);
+        spend.setDelta(-1);
+        spend.setReason(LedgerReason.INTERVIEW_SPEND);
+        spend.setReference(String.valueOf(interview.getId()));
+        ledger.save(spend);
+        
         List<Question> toSave = new ArrayList<>();
         for (int i = 0; i < texts.size(); i++) {
             Question q = new Question();
@@ -97,7 +111,7 @@ public class InterviewService {
         }
         List<Question> saved = questions.saveAll(toSave);
 
-        return toResponse(interview, saved, Map.of(), user.getCredits());
+        return toResponse(interview, saved, Map.of(), users.findCredits(user.getUserId()));
     }
 
 	@Transactional(readOnly = true)
