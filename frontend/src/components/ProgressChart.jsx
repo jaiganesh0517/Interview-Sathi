@@ -9,17 +9,30 @@ export default function ProgressChart({ points }) {
   const line = points.map((p, i) => `${x(i)},${y(p.score)}`).join(" ");
 
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img"
-         aria-label="Score trend across your completed interviews" className="chart">
+    <svg
+      viewBox={`0 0 ${W} ${H}`}
+      role="img"
+      aria-label="Score trend across your completed interviews"
+      className="chart"
+    >
       {[0, 50, 100].map((v) => (
         <g key={v}>
-          <line x1={P} x2={W - P} y1={y(v)} y2={y(v)} stroke="#ddd" strokeDasharray="3 3" />
-          <text x={P - 6} y={y(v) + 4} fontSize="10" textAnchor="end" fill="#666">{v}</text>
+          <line
+            x1={P}
+            x2={W - P}
+            y1={y(v)}
+            y2={y(v)}
+            stroke="#e2e8f0"
+            strokeDasharray="4 4"
+          />
+          <text x={P - 6} y={y(v) + 4} fontSize="10" textAnchor="end" fill="#64748b">
+            {v}
+          </text>
         </g>
       ))}
-      <polyline points={line} fill="none" stroke="#4f46e5" strokeWidth="2" />
+      <polyline points={line} fill="none" stroke="#4f46e5" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
       {points.map((p, i) => (
-        <circle key={i} cx={x(i)} cy={y(p.score)} r="4" fill="#4f46e5">
+        <circle key={i} cx={x(i)} cy={y(p.score)} r="4.5" fill="#4f46e5">
           <title>{`${p.label}: ${p.score}/100`}</title>
         </circle>
       ))}

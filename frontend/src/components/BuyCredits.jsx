@@ -20,7 +20,8 @@ export default function BuyCredits({ onSuccess }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
-    api.get("/payments/packs")
+    api
+      .get("/payments/packs")
       .then((res) => setPacks(res.data))
       .catch(() => setError("Could not load credit packs"));
   }, []);
@@ -39,7 +40,7 @@ export default function BuyCredits({ onSuccess }) {
         amount: order.amountPaise,
         currency: order.currency,
         order_id: order.orderId,
-        name: "InterviewSathi",
+        name: "Interview Sathi",
         description: `${order.packLabel} credits`,
         prefill: { name: user.userName },
         theme: { color: "#4f46e5" },
@@ -50,17 +51,20 @@ export default function BuyCredits({ onSuccess }) {
               razorpayPaymentId: response.razorpay_payment_id,
               razorpaySignature: response.razorpay_signature,
             });
-            setMessage("Payment successful. Credits added!");
+            setMessage("Payment successful! Credits added 🎉");
             onSuccess();
           } catch (err) {
-            setError(err.response?.data?.message ||
-              "We could not confirm your payment. If money was deducted, please contact support.");
+            setError(
+              err.response?.data?.message ||
+                "We could not confirm your payment. If money was deducted, please contact support."
+            );
           } finally {
             setBusy("");
           }
         },
         modal: { ondismiss: () => setBusy("") },
       });
+
       rzp.on("payment.failed", () => {
         setError("Payment failed. You can try again.");
         setBusy("");
@@ -73,21 +77,26 @@ export default function BuyCredits({ onSuccess }) {
   };
 
   return (
-    <div>
-      <h3>Buy credits</h3>
-      {message && <p>{message}</p>}
-      {error && <p className="error">{error}</p>}
-      <div className="stats">
+    <>
+      <h3>💳 Buy Credits</h3>
+      {message && <div className="success-msg">{message}</div>}
+      {error && <div className="error-msg">{error}</div>}
+
+      <div className="packs-grid">
         {packs.map((p) => (
-          <div key={p.id} className="stat">
-            <span>{p.credits}</span>credits
-            <p>₹{p.amountPaise / 100}</p>
-            <button disabled={busy !== ""} onClick={() => buy(p)}>
+          <div key={p.id} className="pack-card">
+            <div className="credits">{p.credits}</div>
+            <div className="price">₹{p.amountPaise / 100}</div>
+            <button
+              className="btn-primary btn-sm"
+              disabled={busy !== ""}
+              onClick={() => buy(p)}
+            >
               {busy === p.id ? "Opening..." : "Buy"}
             </button>
           </div>
         ))}
       </div>
-    </div>
+    </>
   );
 }

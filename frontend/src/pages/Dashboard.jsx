@@ -6,7 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import BuyCredits from "../components/BuyCredits";
 
 export default function Dashboard() {
-  const { user, logout, refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const navigate = useNavigate();
   const [resumes, setResumes] = useState([]);
   const [progress, setProgress] = useState(null);
@@ -15,6 +15,7 @@ export default function Dashboard() {
   const [error, setError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [starting, setStarting] = useState(false);
+  const [activeTab, setActiveTab] = useState("start"); // start | progress | credits
 
   const loadResumes = async () => {
     const res = await api.get("/resumes");
@@ -24,7 +25,8 @@ export default function Dashboard() {
   useEffect(() => {
     refreshUser().catch(() => {});
     loadResumes().catch(() => setError("Could not load resumes"));
-    api.get("/progress")
+    api
+      .get("/progress")
       .then((res) => setProgress(res.data))
       .catch(() => setError("Could not load your progress"));
   }, [refreshUser]);
@@ -52,18 +54,16 @@ export default function Dashboard() {
     setError("");
     setStarting(true);
     try {
-      const res = await api.post("/interviews", { resumeId: Number(resumeId), jobRole });
+      const res = await api.post("/interviews", {
+        resumeId: Number(resumeId),
+        jobRole,
+      });
       navigate(`/interview/${res.data.id}`);
     } catch (err) {
       setError(err.response?.data?.message || "Could not start the interview");
     } finally {
       setStarting(false);
     }
-  };
-
-  const handleLogout = () => {
-    logout();
-    navigate("/login");
   };
 
   const trend = progress
@@ -77,68 +77,193 @@ export default function Dashboard() {
     : [];
 
   return (
-    <div className="dashboard wide">
-      <h2>Welcome, {user.userName} 👋</h2>
-      <p>Interview credits: {user.credits}</p>
-      <BuyCredits onSuccess={refreshUser} />
-      {error && <p className="error">{error}</p>}
+    <>
+      {/* Header */}
+      <div className="page-header">
+        <h1>Welcome back, {user?.userName} 👋</h1>
+        <p>Ready for your next mock interview?</p>
+      </div>
 
-      <h3>Your progress</h3>
-      {progress && (
-        <>
-          <div className="stats">
-            <div className="stat"><span>{progress.completedInterviews}</span>Completed</div>
-            <div className="stat"><span>{progress.averageScore ?? "–"}</span>Average</div>
-            <div className="stat"><span>{progress.bestScore ?? "–"}</span>Best</div>
+      {error && <div className="error-msg">{error}</div>}
+
+      {/* Tabs for separation */}
+      <div className="tabs">
+        <button
+          className={`tab ${activeTab === "start" ? "active" : ""}`}
+          onClick={() => setActiveTab("start")}
+        >
+          🚀 Start Interview
+        </button>
+        <button
+          className={`tab ${activeTab === "progress" ? "active" : ""}`}
+          onClick={() => setActiveTab("progress")}
+        >
+          📊 Progress & History
+        </button>
+        <button
+          className={`tab ${activeTab === "credits" ? "active" : ""}`}
+          onClick={() => setActiveTab("credits")}
+        >
+          💳 Buy Credits
+        </button>
+      </div>
+
+      {/* ==================== TAB: START INTERVIEW ==================== */}
+      {activeTab === "start" && (
+        <div className="card" style={{ maxWidth: "560px" }}>
+          <h3>Start New Interview</h3>
+
+          <div className="upload-zone">
+            <p style={{ marginBottom: "0.75rem", fontWeight: 500 }}>
+              1. Upload Resume (PDF)
+            </p>
+            <input
+              type="file"
+              accept="application/pdf"
+              onChange={handleUpload}
+              disabled={uploading}
+            />
+            {uploading && (
+              <p className="muted" style={{ marginTop: "0.5rem" }}>
+                Uploading...
+              </p>
+            )}
           </div>
-          <ProgressChart points={trend} />
 
-          <h3>History</h3>
-          {progress.recent.length === 0 ? (
-            <p className="muted">No interviews yet. Upload a resume and start your first one.</p>
-          ) : (
-            <ul className="history">
-              {progress.recent.map((i) => (
-                <li key={i.id}>
-                  <div>
-                    <strong>{i.jobRole}</strong><br />
-                    <small>{new Date(i.createdAt).toLocaleDateString()}</small>
-                  </div>
-                  <div>{i.status === "COMPLETED" ? `${i.totalScore}/100` : "In progress"}</div>
-                  <Link to={`/interview/${i.id}`}>
-                    {i.status === "COMPLETED" ? "View" : "Continue"}
-                  </Link>
+          {resumes.length > 0 && (
+            <ul className="resume-list">
+              {resumes.map((r) => (
+                <li key={r.id}>
+                  <span>📄 {r.fileName}</span>
+                  <small className="muted">{r.textLength} chars</small>
                 </li>
               ))}
             </ul>
           )}
-        </>
+
+          <form onSubmit={startInterview}>
+            <div className="form-group">
+              <label>2. Select Resume</label>
+              <select
+                value={resumeId}
+                onChange={(e) => setResumeId(e.target.value)}
+                required
+              >
+                <option value="">Choose a resume</option>
+                {resumes.map((r) => (
+                  <option key={r.id} value={r.id}>
+                    {r.fileName}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>3. Target Job Role</label>
+              <input
+                placeholder="e.g. Java Backend Intern, React Developer"
+                value={jobRole}
+                onChange={(e) => setJobRole(e.target.value)}
+                maxLength={100}
+                required
+              />
+            </div>
+
+            <button
+              className="btn-primary"
+              disabled={starting || resumes.length === 0}
+            >
+              {starting ? (
+                <>
+                  <span className="loading-spinner"></span> Generating
+                  questions...
+                </>
+              ) : (
+                "Start Interview (1 credit)"
+              )}
+            </button>
+          </form>
+        </div>
       )}
 
-      <h3>Your resumes</h3>
-      <input type="file" accept="application/pdf" onChange={handleUpload} disabled={uploading} />
-      {uploading && <p>Uploading...</p>}
-      <ul>
-        {resumes.map((r) => (
-          <li key={r.id}>{r.fileName} ({r.textLength} characters)</li>
-        ))}
-      </ul>
+      {/* ==================== TAB: PROGRESS & HISTORY ==================== */}
+      {activeTab === "progress" && (
+        <div className="card">
+          <h3>Your Progress</h3>
 
-      <h3>Start an interview</h3>
-      <form onSubmit={startInterview} className="auth-form"
-            style={{ margin: 0, boxShadow: "none", padding: 0 }}>
-        <select value={resumeId} onChange={(e) => setResumeId(e.target.value)} required>
-          <option value="">Choose a resume</option>
-          {resumes.map((r) => <option key={r.id} value={r.id}>{r.fileName}</option>)}
-        </select>
-        <input placeholder="Job role, e.g. Java Backend Intern" value={jobRole}
-               onChange={(e) => setJobRole(e.target.value)} maxLength={100} required />
-        <button disabled={starting}>
-          {starting ? "Generating questions..." : "Start interview (1 credit)"}
-        </button>
-      </form>
+          {progress ? (
+            <>
+              <div className="stats-row">
+                <div className="stat-box">
+                  <span className="value">{progress.completedInterviews}</span>
+                  <span className="label">Completed</span>
+                </div>
+                <div className="stat-box">
+                  <span className="value">{progress.averageScore ?? "–"}</span>
+                  <span className="label">Average</span>
+                </div>
+                <div className="stat-box">
+                  <span className="value">{progress.bestScore ?? "–"}</span>
+                  <span className="label">Best Score</span>
+                </div>
+              </div>
 
-      <button onClick={handleLogout}>Logout</button>
-    </div>
+              <ProgressChart points={trend} />
+
+              <h3 style={{ marginTop: "1.75rem", marginBottom: "1rem" }}>
+                Recent Interviews
+              </h3>
+
+              {progress.recent.length === 0 ? (
+                <div className="empty-state">
+                  <div className="icon">📝</div>
+                  <p>No interviews yet. Go to “Start Interview” tab!</p>
+                </div>
+              ) : (
+                <ul className="history-list">
+                  {progress.recent.map((i) => (
+                    <li key={i.id} className="history-item">
+                      <div className="info">
+                        <strong>{i.jobRole}</strong>
+                        <small>
+                          {new Date(i.createdAt).toLocaleDateString()}
+                        </small>
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "0.75rem",
+                        }}
+                      >
+                        {i.status === "COMPLETED" ? (
+                          <span className="score-badge">
+                            {i.totalScore}/100
+                          </span>
+                        ) : (
+                          <span className="muted">In progress</span>
+                        )}
+                        <Link to={`/interview/${i.id}`} className="link">
+                          {i.status === "COMPLETED" ? "View" : "Continue"}
+                        </Link>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ) : (
+            <p className="muted">Loading progress...</p>
+          )}
+        </div>
+      )}
+
+      {/* ==================== TAB: BUY CREDITS ==================== */}
+      {activeTab === "credits" && (
+        <div className="card">
+          <BuyCredits onSuccess={refreshUser} />
+        </div>
+      )}
+    </>
   );
 }
