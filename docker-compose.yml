@@ -45,5 +45,23 @@ services:
     ports:
       - "${FRONTEND_PORT:-3000}:80"
 
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - frontend
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./caddy:/etc/caddy:ro
+      - caddy_data:/data
+      - caddy_config:/config    
+
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:
