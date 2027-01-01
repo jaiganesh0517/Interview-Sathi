@@ -31,6 +31,7 @@ services:
       RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:?Set RAZORPAY_KEY_ID in the .env file}
       RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:?Set RAZORPAY_KEY_SECRET in the .env file}
       RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:?Set RAZORPAY_WEBHOOK_SECRET in the .env file}
+      SPRING_JPA_SHOW_SQL: "false"
     ports:
       - "127.0.0.1:8080:8080"  
 

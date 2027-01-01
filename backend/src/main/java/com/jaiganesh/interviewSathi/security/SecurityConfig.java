@@ -30,8 +30,7 @@ public class SecurityConfig {
 		.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 		.exceptionHandling(e -> e.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
 		.authorizeHttpRequests(a -> a
-				.requestMatchers("/api/auth/**").permitAll()
-				.requestMatchers("/api/auth/**", "/api/payments/webhook").permitAll()
+				.requestMatchers("/api/auth/**", "/api/payments/webhook", "/api/actuator/health").permitAll()
 				.anyRequest().authenticated())
 		.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 		return http.build();
