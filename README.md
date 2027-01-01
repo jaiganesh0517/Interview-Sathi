@@ -1,3 +1,4 @@
+![CI](https://github.com/jaiganesh0517/Interview-Sathi/actions/workflows/ci.yml/badge.svg)
 # Interview Sathi — AI Mock Interview Platform
 
 A student uploads a resume, picks a job role and gets a mock interview with tailored questions. The AI scores each answer with feedback, and a dashboard tracks progress over time. Extra interviews are bought with credits through Razorpay (test mode).
