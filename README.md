@@ -2,7 +2,7 @@
 
 A student uploads a resume, picks a job role and gets a mock interview with tailored questions. The AI scores each answer with feedback, and a dashboard tracks progress over time. Extra interviews are bought with credits through Razorpay (test mode).
 
-> **Status:** In progress. The core flow works; features and docs are still being added.
+> **Status:** In progress. The core flow works;
 
 ## Features
 
